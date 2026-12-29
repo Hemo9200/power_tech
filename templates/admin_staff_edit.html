@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.edit_btn }} - {{ s.name }}{% endblock %}
+{% block body %}
+<div class="set-head">
+  <h2>✏️ {{ t.edit_btn }}: {{ s.name }}</h2>
+  <p><a href="{{ url_for('admin_staff') }}" style="color:var(--cyan)">← {{ t.staff_monitor }}</a></p>
+</div>
+<div class="admin-card" style="max-width:620px">
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="admin-grid">
+      <div><label>الاسم / Name</label><input type="text" name="name" value="{{ s.name }}" required></div>
+      <div><label>الدور الوظيفي / Role</label><input type="text" name="role" value="{{ s.role }}" required></div>
+      <div><label>الدوام / Shift</label><input type="text" name="shift" value="{{ s.shift }}"></div>
+      <div><label>المهام المنجزة / Tasks</label><input type="text" name="tasks" value="{{ s.tasks }}"></div>
+    </div>
+    <label>الحالة / Status</label>
+    <select name="status" style="width:100%;padding:10px;border-radius:9px;background:var(--bg);color:var(--ink);border:1px solid var(--border);margin-top:5px">
+      <option value="active" {{ 'selected' if s.status=='active' }}>🟢 نشط / Active</option>
+      <option value="break" {{ 'selected' if s.status=='break' }}>🟡 استراحة / Break</option>
+      <option value="offline" {{ 'selected' if s.status=='offline' }}>⚪ غير متصل / Offline</option>
+    </select>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn-grad" type="submit">💾 {{ t.save_btn }}</button>
+      <a class="btn-outline" href="{{ url_for('admin_staff') }}">{{ t.cancel_btn }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

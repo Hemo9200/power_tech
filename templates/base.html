@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ t.brand }}{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>(function(){try{if(!localStorage.getItem('pt_v3_gold')){localStorage.setItem('pt_theme','dark');localStorage.setItem('pt_accent','gold');localStorage.setItem('pt_v3_gold','1');}var t=localStorage.getItem('pt_theme')||'dark';var a=localStorage.getItem('pt_accent')||'gold';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-accent',a);}catch(e){}})();</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=5) }}">
+</head>
+<body>
+<div id="ov" onclick="tg()"></div>
+<aside id="dr">
+  <div class="dh">
+    <a class="drawer-logo" href="{{ url_for('home') }}">
+      <span class="d-mark">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0d0d0f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      <span class="d-brand">POWER<b>TECH</b></span>
+    </a>
+    <button class="icon-btn" onclick="tg()">✕</button>
+  </div>
+  {% if user %}
+  <div style="padding:10px 18px;font-size:.86rem;color:var(--cyan);font-weight:700;border-bottom:1px solid var(--border)">{{ t.welcome }} {{ user }}</div>
+  {% endif %}
+  <a href="{{ url_for('home') }}">🏠 {{ t.home }}</a>
+  <a href="{{ url_for('popular') }}">⭐ {{ t.popular }}</a>
+  <a href="{{ url_for('deals') }}">🔥 {{ t.deals }}</a>
+  <a href="{{ url_for('new') }}">✨ {{ t.new }}</a>
+  <a href="{{ url_for('used') }}">♻️ {{ t.used }}</a>
+  <a href="{{ url_for('cart') }}">🛒 {{ t.cart }} ({{ cart_count }})</a>
+  {% if is_owner %}
+  <h4 style="color:var(--cyan)">👑 {{ t.owner_panel }}</h4>
+  <a href="{{ url_for('admin_products') }}">➕ {{ t.manage_products }}</a>
+  <a href="{{ url_for('admin_staff') }}">👥 {{ t.staff_monitor }}</a>
+  <a href="{{ url_for('admin_camera') }}">📹 {{ t.branch_cam }}</a>
+  <a href="{{ url_for('admin_tickets') }}">🎫 {{ 'تذاكر الدعم' if lang=='ar' else 'Support tickets' }}</a>
+  {% endif %}
+  <h4>{{ t.support }}</h4>
+  <a href="{{ url_for('support') }}">🎧 {{ t.support }}</a>
+  <a href="{{ url_for('settings') }}">⚙️ {{ t.settings }}</a>
+  {% if user %}
+  <a href="{{ url_for('logout') }}">🚪 {{ t.logout }}</a>
+  {% else %}
+  <a href="{{ url_for('login') }}">👤 {{ t.login }}</a>
+  <a href="{{ url_for('register') }}">📝 {{ t.register }}</a>
+  {% endif %}
+</aside>
+
+<header>
+  <div class="wrap topbar">
+    <button class="icon-btn" onclick="tg()" aria-label="{{ t.menu }}">☰</button>
+    <a class="logo" href="{{ url_for('home') }}">
+      <span class="logo-mark">⚡</span>
+      <span>POWER<b>TECH</b></span>
+    </a>
+    <nav class="navlinks">
+      <a href="{{ url_for('deals') }}" class="{{ 'on' if active=='deals' }}">{{ t.deals }}</a>
+      <a href="{{ url_for('popular') }}" class="{{ 'on' if active=='popular' }}">{{ t.popular }}</a>
+      <a href="{{ url_for('new') }}" class="{{ 'on' if active=='new' }}">{{ t.new }}</a>
+      <a href="{{ url_for('support') }}" class="{{ 'on' if active=='support' }}">{{ t.support }}</a>
+    </nav>
+    <div class="sp"></div>
+    <form class="search-pill" action="{{ url_for('search') }}">
+      <input name="q" value="{{ request.args.get('q','') }}" placeholder="{{ t.search_ph }}">
+      <button type="submit">🔍</button>
+    </form>
+    <div class="actions">
+      <a class="icon-btn lang-btn" href="{{ url_for('set_lang', code=t.lang_other_code) }}" title="{{ t.settings }}">🌐 {{ t.lang_other }}</a>
+      {% if user %}
+      <a class="icon-btn" href="{{ url_for('logout') }}">{{ user }} · {{ t.logout }}</a>
+      {% else %}
+      <a class="icon-btn" href="{{ url_for('login') }}">👤 {{ t.login }}</a>
+      {% endif %}
+      <a class="cart-btn" href="{{ url_for('cart') }}">🛒 <span class="cart-badge">{{ cart_count }}</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+
+<footer>
+  <div class="wrap">
+    <div style="font-weight:800;color:#fff;margin-bottom:8px">POWER<span style="color:var(--cyan)">TECH</span> · {{ t.footer_note }}</div>
+    <a href="{{ url_for('home') }}">{{ t.home }}</a>
+    <a href="{{ url_for('deals') }}">{{ t.deals }}</a>
+    <a href="{{ url_for('used') }}">{{ t.used }}</a>
+    <a href="{{ url_for('support') }}">{{ t.support }}</a>
+    <a href="{{ url_for('set_lang', code=t.lang_other_code) }}">🌐 {{ t.lang_other }}</a>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='js/app.js', v=3) }}"></script>
+</body>
+</html>

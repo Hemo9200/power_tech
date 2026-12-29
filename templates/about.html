@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.about }} - {{ t.brand }}{% endblock %}
+{% block body %}
+<div class="set-head">
+  <h2>ℹ️ {{ t.about }}</h2>
+  <p>{{ t.about_sub }}</p>
+</div>
+<div class="info">
+  <div><i>⚡</i><b>{{ t.brand }}</b><br>{{ t.footer_note }}</div>
+  <div><i>🛡️</i><b>{{ t.new_b2 }}</b><br>{{ t.new_b1 }}</div>
+  <div><i>♻️</i><b>{{ t.used }}</b><br>{{ t.used_b2 }}</div>
+</div>
+<div class="admin-card">
+  <h3 style="margin-top:0">{{ t.explore_pages }}</h3>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn-grad" href="{{ url_for('popular') }}">{{ t.popular }}</a>
+    <a class="btn-outline" href="{{ url_for('deals') }}">{{ t.deals }}</a>
+    <a class="btn-outline" href="{{ url_for('used') }}">{{ t.used }}</a>
+    <a class="btn-outline" href="{{ url_for('support') }}">{{ t.support }}</a>
+    <a class="btn-outline" href="{{ url_for('settings') }}">{{ t.settings }}</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.cart_title }}{% endblock %}
+{% block body %}
+<div class="sh"><h2>{{ t.cart_title }}</h2></div>
+{% if items %}
+<table>
+  <tr><th>{{ t.th_prod }}</th><th>{{ t.th_price }}</th><th>{{ t.th_qty }}</th><th>{{ t.th_total }}</th><th></th></tr>
+  {% for it in items %}
+  <tr>
+    <td><div class="q"><img src="{{ pimg(it.p) }}" alt=""><b>{{ p_name(it.p) }}</b></div></td>
+    <td>${{ it.p.price }}</td>
+    <td>
+      <span class="q">
+        <form method="post" action="{{ url_for('change', pid=it.p.id, d=1) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button>+</button></form>
+        {{ it.qty }}
+        <form method="post" action="{{ url_for('change', pid=it.p.id, d=-1) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button>−</button></form>
+      </span>
+    </td>
+    <td><b>${{ it.total }}</b></td>
+    <td><form method="post" action="{{ url_for('remove', pid=it.p.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="icon-btn">{{ t.remove }}</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+<div class="sum">
+  <div>{{ t.total }} <b>${{ total }}</b></div>
+  <form method="post" action="{{ url_for('checkout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn-grad">{{ t.checkout }}</button></form>
+</div>
+{% else %}
+<div class="grid"><div class="empty"><p>{{ t.cart_empty }}</p><a class="btn-grad" href="{{ url_for('home') }}">{{ t.browse }}</a></div></div>
+{% endif %}
+{% endblock %}

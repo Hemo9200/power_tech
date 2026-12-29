@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}{{ p_name(p) }}{% endblock %}
+{% block body %}
+<div class="det">
+  <img src="{{ pimg(p) }}" alt="{{ p_name(p) }}">
+  <div>
+    <div class="cn">{{ cat_name(p.cat) }}{% if p.used %} · {{ t.badge_used }}{% endif %}</div>
+    <h1>{{ p_name(p) }}</h1>
+    <div class="price" style="font-size:2rem;margin:10px 0">${{ p.price }}{% if p.old %}<s>${{ p.old }}</s>{% endif %}</div>
+    {% if p.used %}
+    <div class="box">
+      <b>{{ t.cond_label }} {{ p_cond(p) }}</b>
+      <p style="margin:6px 0;color:var(--mut)">{{ p_desc(p) }}</p>
+      <ul><li>{{ t.used_b1 }}</li><li>{{ t.used_b2 }}</li><li>{{ t.used_b3 }}</li></ul>
+    </div>
+    {% else %}
+    <p style="color:var(--mut)">{{ p_desc(p) }}</p>
+    <div class="box"><ul><li>{{ t.new_b1 }}</li><li>{{ t.new_b2 }}</li><li>{{ t.new_b3 }}</li></ul></div>
+    {% endif %}
+    <form method="post" action="{{ url_for('add', pid=p.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn-grad full">{{ t.add_cart }}</button>
+    </form>
+    {% if is_owner %}
+    <form method="post" action="{{ url_for('admin_delete_product', pid=p.id) }}" style="margin-top:10px" onsubmit="return confirm('حذف هذا المنتج؟ / Delete product?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="del-btn full" type="submit">🗑️ {{ t.del_prod }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<section class="specs-wrap">
+  <h2>📋 {{ t.specs_title }}</h2>
+  <table class="specs-table">
+    {% for k, v in specs %}
+    <tr><td class="sk">{{ k }}</td><td class="sv">{{ v }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+{% for stitle, slist in [(t.sug_same, sug_same), (t.sug_kb_mouse, sug_kb_mouse), (t.sug_mon_hs, sug_mon_hs)] %}
+{% if slist %}
+<section class="sug-sec">
+  <h3>{{ stitle }}</h3>
+  <div class="sug-row">
+    {% for sp in slist %}
+    <article class="sug-card">
+      <form method="post" action="{{ url_for('add', pid=sp.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="qadd" type="submit">{{ t.quick_add }}</button>
+      </form>
+      <a class="sug-pic" href="{{ url_for('product', pid=sp.id) }}">
+        <img loading="lazy" src="{{ pimg(sp) }}" alt="{{ p_name(sp) }}">
+      </a>
+      <div class="sug-body">
+        <div class="cn">{{ cat_name(sp.cat) }}</div>
+        <a class="sug-title" href="{{ url_for('product', pid=sp.id) }}">{{ p_name(sp) }}</a>
+        <div class="sug-price">${{ sp.price }}{% if sp.old %}<s>${{ sp.old }}</s>{% endif %}</div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

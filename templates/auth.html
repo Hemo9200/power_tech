@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.login_title if mode=='login' else t.reg_title }}{% endblock %}
+{% block body %}
+<form class="card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2>{{ t.login_title if mode=='login' else t.reg_title }}</h2>
+  {% if mode=='register' %}<label>{{ t.name }}</label><input type="text" name="name" required>{% endif %}
+  <label>{{ t.email }}</label><input type="email" name="email" required>
+  <label>{{ t.pw }}</label><input type="password" name="pw" required {% if mode=="register" %}minlength="6"{% endif %}>
+  <p><button class="btn-grad full">{{ t.login_btn if mode=='login' else t.reg_btn }}</button></p>
+  <p style="color:var(--mut);font-size:.9rem">
+    {% if mode=='login' %}{{ t.no_acc }} <a href="{{ url_for('register') }}" style="color:var(--cyan)"><b>{{ t.create_acc }}</b></a>
+    {% else %}{{ t.has_acc }} <a href="{{ url_for('login') }}" style="color:var(--cyan)"><b>{{ t.sign_in }}</b></a>{% endif %}
+  </p>
+</form>
+{% endblock %}

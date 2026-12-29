@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.settings }}{% endblock %}
+{% block body %}
+<div class="set-head">
+  <h2>⚙️ {{ t.settings }}</h2>
+  <p>{{ t.settings_sub }}</p>
+</div>
+<div class="set-grid">
+  <div class="set-card">
+    <h3>🌐 {{ t.lang_label }}</h3>
+    <p>{{ t.lang_desc }}</p>
+    <div class="set-opts">
+      <a class="opt-card {{ 'active' if lang=='ar' }}" href="{{ url_for('set_lang', code='ar') }}">العربية</a>
+      <a class="opt-card {{ 'active' if lang=='en' }}" href="{{ url_for('set_lang', code='en') }}">English</a>
+    </div>
+  </div>
+  <div class="set-card">
+    <h3>🎨 {{ t.theme_label }}</h3>
+    <p>{{ t.theme_desc }}</p>
+    <div class="set-opts">
+      <button type="button" class="opt-card" id="th-dark" onclick="setTheme('dark')">🌙 {{ t.theme_dark }}</button>
+      <button type="button" class="opt-card" id="th-light" onclick="setTheme('light')">☀️ {{ t.theme_light }}</button>
+    </div>
+  </div>
+  <div class="set-card">
+    <h3>✨ {{ t.accent_label }}</h3>
+    <p>{{ t.accent_desc }}</p>
+    <div class="set-opts">
+      <button type="button" class="opt-card" data-acc="gold" onclick="setAccent('gold')"><span class="swatch" style="background:#e4bd46"></span>{{ t.c_gold }}</button>
+      <button type="button" class="opt-card" data-acc="neon" onclick="setAccent('neon')"><span class="swatch" style="background:linear-gradient(135deg,#22d3ee,#8b5cf6)"></span>{{ t.c_neon }}</button>
+      <button type="button" class="opt-card" data-acc="red" onclick="setAccent('red')"><span class="swatch" style="background:linear-gradient(135deg,#fb7185,#e11d48)"></span>{{ t.c_red }}</button>
+      <button type="button" class="opt-card" data-acc="green" onclick="setAccent('green')"><span class="swatch" style="background:linear-gradient(135deg,#34d399,#059669)"></span>{{ t.c_green }}</button>
+      <button type="button" class="opt-card" data-acc="orange" onclick="setAccent('orange')"><span class="swatch" style="background:linear-gradient(135deg,#fbbf24,#ea580c)"></span>{{ t.c_orange }}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

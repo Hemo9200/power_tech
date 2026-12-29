@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.manage_products }}{% endblock %}
+{% block body %}
+<div class="set-head">
+  <h2>👑 {{ t.manage_products }}</h2>
+  <p>{{ t.monthly_note }} ({{ month_key }})</p>
+</div>
+<div class="admin-card">
+  <h3 style="margin-top:0">➕ {{ t.add_prod }}</h3>
+  <form method="post" action="{{ url_for('admin_add_product') }}" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="admin-grid">
+      <div><label>{{ t.th_prod }}</label><input type="text" name="name" required placeholder="RTX 5090 Ti ..."></div>
+      <div>
+        <label>{{ t.sections }}</label>
+        <select name="cat" style="width:100%;padding:10px;border-radius:9px;background:var(--bg);color:var(--ink);border:1px solid var(--border);margin-top:5px">
+          {% for k, v in all_cats.items() %}<option value="{{ k }}">{{ v[0] if lang=='ar' else v[1] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><label>{{ t.th_price }} ($)</label><input type="text" name="price" required placeholder="299"></div>
+      <div><label>السعر القديم / Old ($)</label><input type="text" name="old" placeholder="0"></div>
+    </div>
+    <label>الوصف / Description</label>
+    <input type="text" name="desc" placeholder="...">
+    <div class="admin-grid" style="margin-top:12px;align-items:center">
+      <div><label>صورة المنتج / Image (اختياري)</label><input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" style="margin-top:6px"></div>
+      <div><label>حالة المستعمل / Condition</label><input type="text" name="cond" placeholder="ممتاز"></div>
+      <div style="display:flex;gap:14px;padding-top:18px;font-weight:700">
+        <label style="margin:0;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="is_new" checked> {{ t.badge_new }}</label>
+        <label style="margin:0;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="is_pop"> {{ t.popular }}</label>
+        <label style="margin:0;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="is_used"> {{ t.badge_used }}</label>
+      </div>
+    </div>
+    <p style="margin-bottom:0"><button class="btn-grad" type="submit">➕ {{ t.add_prod }}</button></p>
+  </form>
+</div>
+<div class="admin-card admin-table-wrap">
+  <h3 style="margin-top:0">📦 جميع المنتجات ({{ products|length }})</h3>
+  <table>
+    <tr><th>#</th><th>{{ t.th_prod }}</th><th>الفئة</th><th>{{ t.th_price }}</th><th></th></tr>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td><a href="{{ url_for('product', pid=p.id) }}" style="color:var(--cyan);font-weight:700">{{ p_name(p) }}</a>{% if p.monthly_deal %} <span class="st-badge st-active">{{ t.monthly_badge }}</span>{% endif %}</td>
+      <td>{{ cat_name(p.cat) }}</td>
+      <td><b>${{ p.price }}</b>{% if p.old %} <s style="color:var(--mut)">${{ p.old }}</s>{% endif %}</td>
+      <td style="display:flex;gap:6px;align-items:center">
+        <a class="edit-mini" href="{{ url_for('admin_edit_product', pid=p.id) }}">✏️ {{ t.edit_btn }}</a>
+        <form method="post" action="{{ url_for('admin_delete_product', pid=p.id) }}" onsubmit="return confirm('حذف هذا المنتج؟')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="del-mini" type="submit">🗑️ {{ t.remove }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

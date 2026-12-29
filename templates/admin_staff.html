@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.staff_monitor }}{% endblock %}
+{% block body %}
+<div class="set-head">
+  <h2>👥 {{ t.staff_monitor }}</h2>
+  <p>متابعة حالة الموظفين والمهام وسجل النشاط (خاص بحساب المالك).</p>
+</div>
+<div class="admin-card">
+  <h3 style="margin-top:0">➕ إضافة موظف</h3>
+  <form method="post" action="{{ url_for('admin_staff_add') }}" class="admin-grid" style="align-items:end"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div><label>الاسم</label><input type="text" name="name" required></div>
+    <div><label>الدور الوظيفي</label><input type="text" name="role" required placeholder="دعم فني / مبيعات"></div>
+    <div><label>الدوام</label><input type="text" name="shift" placeholder="صباحي (9ص - 5م)"></div>
+    <div><button class="btn-grad full" type="submit">➕ إضافة</button></div>
+  </form>
+</div>
+<div class="admin-card admin-table-wrap">
+  <h3 style="margin-top:0">قائمة الموظفين ({{ staff|length }})</h3>
+  <table>
+    <tr><th>الاسم</th><th>الدور</th><th>الدوام</th><th>الحالة</th><th>المهام</th><th>آخر نشاط</th><th></th></tr>
+    {% for s in staff %}
+    <tr>
+      <td><b>{{ s.name }}</b></td>
+      <td>{{ s.role }}</td>
+      <td>{{ s.shift }}</td>
+      <td>
+        {% if s.status == 'active' %}<span class="st-badge st-active">🟢 نشط</span>
+        {% elif s.status == 'break' %}<span class="st-badge st-break">🟡 استراحة</span>
+        {% else %}<span class="st-badge st-offline">⚪ غير متصل</span>{% endif %}
+      </td>
+      <td>{{ s.tasks }}</td>
+      <td style="color:var(--mut)">{{ s.last_seen }}</td>
+      <td style="display:flex;gap:6px;align-items:center">
+        <a class="edit-mini" href="{{ url_for('admin_staff_edit', sid=s.id) }}">✏️ {{ t.edit_btn }}</a>
+        <form method="post" action="{{ url_for('admin_staff_status', sid=s.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="icon-btn" type="submit" title="تغيير الحالة">🔄</button></form>
+        <form method="post" action="{{ url_for('admin_staff_delete', sid=s.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="del-mini" type="submit" title="حذف">🗑️</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="admin-card">
+  <h3 style="margin-top:0">🕒 سجل النشاط الأخير</h3>
+  {% if activity %}
+  <table>
+    <tr><th>الوقت</th><th>العملية</th></tr>
+    {% for a in activity %}<tr><td style="color:var(--mut);white-space:nowrap">{{ a.ts }}</td><td>{{ a.en if lang=='en' else a.ar }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p style="color:var(--mut)">لا توجد عمليات مسجلة بعد.</p>{% endif %}
+</div>
+{% endblock %}

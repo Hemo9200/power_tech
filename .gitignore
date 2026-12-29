@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+venv/
+users.json
+tickets.json
+staff.json
+cameras.json
+activity.json
+custom_products.json
+edited_products.json
+deleted_products.json
+private/
+static/images/owner_face.*

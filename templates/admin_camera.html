@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.branch_cam }}{% endblock %}
+{% block body %}
+<div class="set-head">
+  <h2>📹 {{ t.branch_cam }}</h2>
+  <p>{{ 'نظام مراقبة الفرع مع التعرف على وجه المالك (إبراهيم محمد) وربط كاميرا الهاتف.' if lang=='ar' else 'Branch surveillance with owner face recognition (Ibrahim Mohammed) and phone IP camera support.' }}</p>
+</div>
+
+<div class="admin-card">
+  <h3 style="margin-top:0">🪪 {{ 'صورة المالك المرجعية للتعرف على الوجه' if lang=='ar' else 'Owner Reference Photo for Face Recognition' }}</h3>
+  <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    {% if owner_face_url %}
+      <img id="ref-face-img" class="face-preview" src="{{ owner_face_url }}" alt="{{ owner_name }}" crossorigin="anonymous">
+    {% else %}
+      <div class="face-preview" style="display:grid;place-items:center;background:var(--bg);color:var(--mut);font-size:.8rem;text-align:center">
+        {{ 'لا توجد صورة' if lang=='ar' else 'No Photo' }}
+      </div>
+    {% endif %}
+    <div style="flex:1;min-width:220px">
+      <div style="font-weight:800;font-size:1.05rem;margin-bottom:4px">{{ owner_name }} <span class="st-badge st-active">{{ 'المالك' if lang=='ar' else 'Owner' }}</span></div>
+      <div style="color:var(--mut);font-size:.86rem;margin-bottom:10px">{{ owner_email }}</div>
+      <form method="post" action="{{ url_for('admin_camera_owner_face') }}" enctype="multipart/form-data" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="file" name="face" accept=".jpg,.jpeg,.png,.webp" required>
+        <button class="btn-grad" type="submit">📤 {{ 'حفظ صورة المالك' if lang=='ar' else 'Save Owner Photo' }}</button>
+      </form>
+      {% if owner_face_url %}
+      <form method="post" action="{{ url_for('admin_camera_owner_face_delete') }}" style="margin-top:8px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="del-mini" type="submit">🗑️ {{ 'حذف الصورة' if lang=='ar' else 'Delete Photo' }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="admin-card">
+  <h3 style="margin-top:0">💻 {{ 'الكاميرا المباشرة + التعرف على المالك' if lang=='ar' else 'Live Camera + Owner Recognition' }}</h3>
+  <div class="cam-box" id="local-cam-wrap">
+    <div class="cam-hud">
+      <span class="live-dot" id="live-status">● {{ 'جاهز' if lang=='ar' else 'READY' }}</span>
+      <span id="cam-clock">--:--:--</span>
+    </div>
+    <video id="local-video" autoplay playsinline muted></video>
+    <div id="cam-placeholder" style="position:absolute;color:var(--mut);font-weight:700;text-align:center;padding:16px">
+      {{ 'اضغط «تشغيل الكاميرا» لبدء البث المباشر' if lang=='ar' else 'Click "Start Camera" to begin live feed' }}
+    </div>
+  </div>
+
+  <div class="owner-id-card" id="owner-card">
+    {% if owner_face_url %}<img class="owner-avatar" src="{{ owner_face_url }}" alt="{{ owner_name }}">{% endif %}
+    <div>
+      <div style="font-size:1.1rem;font-weight:800;color:#10b981">✅ {{ 'تم التعرف على المالك بنجاح!' if lang=='ar' else 'Owner Recognized!' }}</div>
+      <div style="font-weight:700">{{ 'الاسم:' if lang=='ar' else 'Name:' }} <b>{{ owner_name }}</b> · {{ 'الصفة:' if lang=='ar' else 'Role:' }} <b>{{ 'المالك (Owner)' if lang=='ar' else 'Owner' }}</b></div>
+      <div style="color:var(--mut);font-size:.86rem">{{ owner_email }} · <span id="match-conf">--%</span></div>
+    </div>
+  </div>
+  <div class="owner-id-card deny" id="unknown-card">
+    <div style="font-size:1.05rem;font-weight:800;color:#ef4444">⚠️ {{ 'لم يتم التطابق مع وجه المالك' if lang=='ar' else 'Face does not match the Owner' }}</div>
+  </div>
+
+  <div class="cam-actions">
+    <button class="btn-grad" type="button" onclick="startCam()">▶ {{ 'تشغيل الكاميرا' if lang=='ar' else 'Start Camera' }}</button>
+    <button class="icon-btn" type="button" id="btn-verify" onclick="toggleVerify()" style="border-color:var(--cyan);color:var(--cyan)">🧠 {{ 'تفعيل التعرف على الوجه' if lang=='ar' else 'Start Face Recognition' }}</button>
+    <button class="icon-btn" type="button" onclick="stopCam()">⏹ {{ 'إيقاف' if lang=='ar' else 'Stop' }}</button>
+    <button class="icon-btn" type="button" onclick="snapCam()">📸 {{ 'التقاط صورة' if lang=='ar' else 'Snapshot' }}</button>
+    <button class="icon-btn" type="button" onclick="fsCam('local-cam-wrap')">⛶ {{ 'ملء الشاشة' if lang=='ar' else 'Fullscreen' }}</button>
+  </div>
+  <div id="ai-status" style="margin-top:8px;color:var(--mut);font-size:.85rem"></div>
+  <canvas id="snap-canvas" style="display:none"></canvas>
+</div>
+
+<div class="admin-card">
+  <h3 style="margin-top:0">📱 {{ 'إضافة كاميرا هاتف عبر Wi-Fi (IP Camera)' if lang=='ar' else 'Add Phone IP Camera (Wi-Fi Stream)' }}</h3>
+  <form method="post" action="{{ url_for('admin_camera_add') }}" class="admin-grid" style="align-items:end"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div><label>{{ 'اسم الكاميرا' if lang=='ar' else 'Camera Name' }}</label><input type="text" name="name" required placeholder="كاميرا الكاشير"></div>
+    <div><label>{{ 'الموقع' if lang=='ar' else 'Location' }}</label><input type="text" name="location" placeholder="الفرع الرئيسي"></div>
+    <div><label>{{ 'رابط البث (مثال: http://192.168.1.10:8080/video)' if lang=='ar' else 'Stream URL (e.g. http://192.168.1.10:8080/video)' }}</label><input type="text" name="url" placeholder="http://192.168.1.10:8080/video"></div>
+    <div><button class="btn-grad full" type="submit">➕ {{ 'إضافة' if lang=='ar' else 'Add' }}</button></div>
+  </form>
+</div>
+
+<div class="cam-grid">
+  {% for c in cameras %}
+  <div class="admin-card" style="margin:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div><b>{{ c.name }}</b> <span style="color:var(--mut);font-size:.85rem">· {{ c.location }}</span></div>
+      <form method="post" action="{{ url_for('admin_camera_delete', cid=c.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="del-mini" type="submit">🗑️</button></form>
+    </div>
+    <div class="cam-box" id="cam-{{ c.id }}">
+      {% if c.url %}
+      <img src="{{ c.url }}" alt="{{ c.name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <div style="display:none;color:var(--mut);padding:16px;text-align:center">⚠️ {{ 'تعذر الاتصال بالكاميرا. تأكد من الرابط واتصال الشبكة.' if lang=='ar' else 'Unable to reach camera stream. Check URL and Wi-Fi.' }}</div>
+      {% else %}
+      <div style="color:var(--mut);padding:16px;text-align:center">📱 {{ 'لم يتم إضافة رابط بث هاتف لهذه الكاميرا بعد.' if lang=='ar' else 'No phone stream URL configured yet.' }}</div>
+      {% endif %}
+    </div>
+    {% if c.url %}
+    <div class="cam-actions">
+      <button class="icon-btn" type="button" onclick="fsCam('cam-{{ c.id }}')">⛶ {{ 'ملء الشاشة' if lang=='ar' else 'Fullscreen' }}</button>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+var _stream = null, _verifyTimer = null, _modelsLoaded = false, _refDesc = null;
+var MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model";
+
+function tickClock(){
+  var el = document.getElementById('cam-clock');
+  if(el) el.textContent = new Date().toLocaleTimeString();
+}
+setInterval(tickClock, 1000); tickClock();
+
+async function startCam(){
+  try{
+    _stream = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+    var v = document.getElementById('local-video');
+    v.srcObject = _stream;
+    document.getElementById('cam-placeholder').style.display = 'none';
+    document.getElementById('live-status').textContent = '● LIVE';
+  }catch(e){
+    alert('تعذر تشغيل الكاميرا: ' + e.message);
+  }
+}
+function stopCam(){
+  if(_verifyTimer){ clearInterval(_verifyTimer); _verifyTimer = null; }
+  if(_stream){ _stream.getTracks().forEach(function(t){t.stop();}); _stream = null; }
+  var v = document.getElementById('local-video');
+  if(v) v.srcObject = null;
+  document.getElementById('cam-placeholder').style.display = 'block';
+  document.getElementById('live-status').textContent = '● READY';
+  document.getElementById('owner-card').classList.remove('show');
+  document.getElementById('unknown-card').classList.remove('show');
+}
+function snapCam(){
+  var v = document.getElementById('local-video');
+  if(!v || !v.srcObject){ alert('شغّل الكاميرا أولاً / Start camera first'); return; }
+  var c = document.getElementById('snap-canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  var a = document.createElement('a');
+  a.download = 'branch-snapshot-' + Date.now() + '.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+function fsCam(id){
+  var el = document.getElementById(id);
+  if(el && el.requestFullscreen) el.requestFullscreen();
+}
+
+async function ensureModels(){
+  var st = document.getElementById('ai-status');
+  if(_modelsLoaded) return true;
+  if(typeof faceapi === 'undefined'){
+    st.textContent = '⚠️ تعذر تحميل مكتبة التعرف على الوجه (تحقق من الإنترنت).';
+    return false;
+  }
+  st.textContent = '⏳ جاري تحميل نماذج التعرف على الوجه...';
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+  ]);
+  _modelsLoaded = true;
+  return true;
+}
+
+async function toggleVerify(){
+  var st = document.getElementById('ai-status');
+  var btn = document.getElementById('btn-verify');
+  if(_verifyTimer){
+    clearInterval(_verifyTimer); _verifyTimer = null;
+    btn.textContent = '🧠 تفعيل التعرف على الوجه';
+    st.textContent = '';
+    return;
+  }
+  var refImg = document.getElementById('ref-face-img');
+  if(!refImg){
+    alert('ارفع صورة المالك (إبراهيم محمد) أولاً في الأعلى.');
+    return;
+  }
+  if(!_stream){ await startCam(); }
+  if(!(await ensureModels())) return;
+
+  st.textContent = '🔍 جاري تحليل صورة المالك المرجعية...';
+  var refDet = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+  if(!refDet){
+    st.textContent = '⚠️ لم يتم العثور على وجه واضح في صورة المالك. جرب صورة أمامية أوضح.';
+    return;
+  }
+  _refDesc = refDet.descriptor;
+  st.textContent = '✅ التعرف على الوجه نشط الآن — وجّه وجهك نحو الكاميرا.';
+  btn.textContent = '⏹ إيقاف التعرف';
+
+  var v = document.getElementById('local-video');
+  _verifyTimer = setInterval(async function(){
+    if(!_stream || v.readyState < 2) return;
+    var det = await faceapi.detectSingleFace(v, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+    var oc = document.getElementById('owner-card');
+    var uc = document.getElementById('unknown-card');
+    if(!det){
+      oc.classList.remove('show');
+      uc.classList.remove('show');
+      return;
+    }
+    var dist = faceapi.euclideanDistance(_refDesc, det.descriptor);
+    if(dist < 0.52){
+      var conf = Math.max(50, Math.min(99, Math.round((1 - dist) * 100)));
+      document.getElementById('match-conf').textContent = 'نسبة التطابق: ' + conf + '%';
+      oc.classList.add('show');
+      uc.classList.remove('show');
+    }else{
+      oc.classList.remove('show');
+      uc.classList.add('show');
+    }
+  }, 900);
+}
+</script>
+{% endblock %}

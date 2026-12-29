@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.edit_btn }} - {{ p.name }}{% endblock %}
+{% block body %}
+<div class="set-head">
+  <h2>✏️ {{ t.edit_btn }}: {{ p.name }}</h2>
+  <p><a href="{{ url_for('admin_products') }}" style="color:var(--cyan)">← {{ t.manage_products }}</a></p>
+</div>
+<div class="admin-card">
+  <form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="admin-grid">
+      <div><label>{{ t.th_prod }}</label><input type="text" name="name" value="{{ p.name }}" required></div>
+      <div>
+        <label>{{ t.sections }}</label>
+        <select name="cat" style="width:100%;padding:10px;border-radius:9px;background:var(--bg);color:var(--ink);border:1px solid var(--border);margin-top:5px">
+          {% for k, v in all_cats.items() %}<option value="{{ k }}" {{ 'selected' if p.cat == k }}>{{ v[0] if lang=='ar' else v[1] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><label>{{ t.th_price }} ($)</label><input type="text" name="price" value="{{ p.base_price }}" required></div>
+      <div><label>السعر القديم / Old ($)</label><input type="text" name="old" value="{{ p.base_old or '' }}"></div>
+    </div>
+    <label>الوصف / Description</label>
+    <input type="text" name="desc" value="{{ p.desc }}">
+    <div class="admin-grid" style="margin-top:12px;align-items:center">
+      <div><label>تغيير الصورة / Image (اختياري)</label><input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" style="margin-top:6px"></div>
+      <div><label>حالة المستعمل / Condition</label><input type="text" name="cond" value="{{ p.cond or '' }}"></div>
+      <div style="display:flex;gap:14px;padding-top:18px;font-weight:700">
+        <label style="margin:0;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="is_new" {{ 'checked' if p.new }}> {{ t.badge_new }}</label>
+        <label style="margin:0;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="is_pop" {{ 'checked' if p.pop }}> {{ t.popular }}</label>
+        <label style="margin:0;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="is_used" {{ 'checked' if p.used }}> {{ t.badge_used }}</label>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn-grad" type="submit">💾 {{ t.save_btn }}</button>
+      <a class="btn-outline" href="{{ url_for('admin_products') }}">{{ t.cancel_btn }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

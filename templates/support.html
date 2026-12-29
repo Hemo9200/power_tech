@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.sup_title }}{% endblock %}
+{% block body %}
+<div class="sh"><h2>{{ t.sup_title }}</h2></div>
+<div class="info">
+  <div><i>📞</i><b>{{ t.call_us }}</b><br>+90 500 000 0000</div>
+  <div><i>✉️</i><b>{{ t.mail_us }}</b><br>support@powertech.com</div>
+  <div><i>🕘</i><b>{{ t.hours }}</b><br>{{ t.hours_val }}</div>
+</div>
+<div class="two">
+  <div>
+    <h3>{{ t.faq }}</h3>
+    <details><summary>{{ t.faq1_q }}</summary><p style="color:var(--mut)">{{ t.faq1_a }}</p></details>
+    <details><summary>{{ t.faq2_q }}</summary><p style="color:var(--mut)">{{ t.faq2_a }}</p></details>
+    <details><summary>{{ t.faq3_q }}</summary><p style="color:var(--mut)">{{ t.faq3_a }}</p></details>
+    <details><summary>{{ t.faq4_q }}</summary><p style="color:var(--mut)">{{ t.faq4_a }}</p></details>
+  </div>
+  <form class="card" style="margin:0;max-width:none" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h3 style="margin-top:0">{{ t.sup_form }}</h3>
+    <label>{{ t.name }}</label><input type="text" name="name" value="{{ user or '' }}" required>
+    <label>{{ t.email }}</label><input type="email" name="email" required>
+    <label>{{ t.issue_type }}</label>
+    <select name="kind"><option>{{ t.opt1 }}</option><option>{{ t.opt2 }}</option><option>{{ t.opt3 }}</option><option>{{ t.opt4 }}</option></select>
+    <label>{{ t.msg }}</label><textarea name="msg" rows="4" required></textarea>
+    <p><button class="btn-grad full">{{ t.send }}</button></p>
+  </form>
+</div>
+{% endblock %}

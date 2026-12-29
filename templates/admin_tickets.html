@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'تذاكر الدعم' if lang=='ar' else 'Support tickets' }}{% endblock %}
+{% block body %}
+<div class="set-head"><h2>🎫 {{ 'تذاكر الدعم' if lang=='ar' else 'Support tickets' }}</h2></div>
+<div class="admin-card admin-table-wrap">
+{% if tickets %}
+<table>
+  <tr><th>#</th><th>{{ t.name }}</th><th>{{ t.email }}</th><th>{{ t.issue_type }}</th><th>{{ t.msg }}</th></tr>
+  {% for n, x in tickets %}<tr><td>{{ n }}</td><td>{{ x.name }}</td><td>{{ x.email }}</td><td>{{ x.kind }}</td><td>{{ x.msg }}</td></tr>{% endfor %}
+</table>
+{% else %}<p>{{ 'لا توجد تذاكر بعد.' if lang=='ar' else 'No tickets yet.' }}</p>{% endif %}
+</div>
+{% endblock %}
